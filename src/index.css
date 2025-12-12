@@ -275,4 +275,440 @@ code {
   top: 0;
   left: 0;
   right: 0;
- 
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.85);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  padding: var(--space-md);
+  overflow-y: auto;
+}
+
+.modal-content {
+  background: var(--background-secondary);
+  padding: var(--space-xl);
+  border-radius: var(--radius-xl);
+  max-width: 500px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-xl);
+  position: relative;
+}
+
+/* Ensure modal content is accessible */
+.modal-content:focus {
+  outline: none;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.close-btn {
+  background: none;
+  border: 2px solid transparent;
+  color: var(--text-primary);
+  font-size: 24px;
+  cursor: pointer;
+  padding: var(--space-xs);
+  min-width: 44px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  transition: all 0.3s ease;
+}
+
+.close-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--error-color);
+}
+
+.close-btn:focus {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.close-btn:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.form-group {
+  margin-bottom: var(--space-lg);
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: var(--space-sm);
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: var(--font-base);
+}
+
+/* Enhanced form inputs with better accessibility */
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: var(--space-md);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-primary);
+  font-size: max(16px, var(--font-base)); /* Prevent zoom on iOS */
+  line-height: 1.5;
+  transition: all 0.3s ease;
+  min-height: 44px; /* Accessibility: minimum touch target */
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
+  border-color: var(--border-focus);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.form-group input:focus:not(:focus-visible),
+.form-group select:focus:not(:focus-visible),
+.form-group textarea:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Input validation states */
+.form-group input:invalid,
+.form-group select:invalid,
+.form-group textarea:invalid {
+  border-color: var(--error-color);
+}
+
+.form-group input:valid,
+.form-group select:valid,
+.form-group textarea:valid {
+  border-color: var(--success-color);
+}
+
+/* Placeholder styling */
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
+}
+
+.search-bar {
+  width: 100%;
+  max-width: 500px;
+  margin: var(--space-lg) auto;
+  position: relative;
+}
+
+.search-input {
+  width: 100%;
+  padding: var(--space-md) 50px var(--space-md) var(--space-lg);
+  border: 2px solid var(--border-color);
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text-primary);
+  font-size: max(16px, var(--font-base)); /* Prevent iOS zoom */
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s ease;
+  min-height: 44px;
+}
+
+.search-input:focus {
+  outline: 3px solid var(--border-focus);
+  outline-offset: 2px;
+  border-color: var(--border-focus);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.search-input:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-icon {
+  position: absolute;
+  right: var(--space-md);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+/* Comprehensive responsive breakpoints */
+@media (max-width: 1024px) {
+  .container {
+    padding: 0 var(--space-md);
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 var(--space-sm);
+  }
+  
+  .modal-content {
+    padding: var(--space-lg);
+    margin: var(--space-sm);
+  }
+  
+  /* Better mobile typography */
+  h1 { font-size: var(--font-3xl); }
+  h2 { font-size: var(--font-2xl); }
+  h3 { font-size: var(--font-xl); }
+  h4 { font-size: var(--font-lg); }
+}
+
+@media (max-width: 640px) {
+  .btn {
+    padding: var(--space-sm) var(--space-md);
+    font-size: var(--font-sm);
+    min-height: 48px; /* Larger touch target on mobile */
+  }
+  
+  .search-input {
+    padding: var(--space-md) 50px var(--space-md) var(--space-md);
+  }
+  
+  .modal {
+    padding: var(--space-xs);
+    align-items: flex-start;
+    padding-top: 10vh;
+  }
+  
+  .modal-content {
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 var(--space-xs);
+  }
+  
+  .btn {
+    font-size: var(--font-xs);
+    padding: var(--space-sm);
+  }
+  
+  .modal-header {
+    flex-direction: column;
+    gap: var(--space-sm);
+    text-align: center;
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .btn-primary {
+    background: #ff0000;
+    border-color: #ff0000;
+  }
+  
+  .btn-secondary {
+    background: transparent;
+    border-color: white;
+    color: white;
+  }
+  
+  .card {
+    border-color: white;
+  }
+}
+
+/* Dark mode adjustments (for systems that support it) */
+@media (prefers-color-scheme: dark) {
+  /* Already dark by default, but can add specific adjustments here */
+}
+
+/* Print styles */
+@media print {
+  .btn,
+  .modal,
+  .search-bar {
+    display: none !important;
+  }
+  
+  .card {
+    break-inside: avoid;
+    border: 1px solid #000;
+  }
+}
+
+/* ============================================
+   ACCESSIBILITY UTILITIES
+   ============================================ */
+
+/* Screen reader only text */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Skip to main content link */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 6px;
+  background: var(--primary-color);
+  color: white;
+  padding: 8px;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  z-index: 1001;
+  font-weight: 600;
+}
+
+.skip-link:focus {
+  top: 6px;
+}
+
+/* Loading states with better accessibility */
+.loading {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 200px;
+  font-size: var(--font-lg);
+  color: var(--text-muted);
+  position: relative;
+}
+
+.loading::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid var(--border-color);
+  border-radius: 50%;
+  border-top-color: var(--primary-color);
+  animation: spin 1s ease-in-out infinite;
+  margin-right: var(--space-md);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Better error and success states */
+.error {
+  color: var(--error-color);
+  text-align: center;
+  padding: var(--space-lg);
+  font-size: var(--font-lg);
+  background: rgba(244, 67, 54, 0.1);
+  border: 1px solid rgba(244, 67, 54, 0.3);
+  border-radius: var(--radius-lg);
+  margin: var(--space-md) 0;
+}
+
+.success {
+  color: var(--success-color);
+  text-align: center;
+  padding: var(--space-lg);
+  font-size: var(--font-lg);
+  background: rgba(76, 175, 80, 0.1);
+  border: 1px solid rgba(76, 175, 80, 0.3);
+  border-radius: var(--radius-lg);
+  margin: var(--space-md) 0;
+}
+
+/* Improved movie poster accessibility */
+.movie-poster {
+  width: 100%;
+  height: 300px;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  margin-bottom: var(--space-md);
+  transition: transform 0.3s ease;
+}
+
+.movie-poster:hover {
+  transform: scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .movie-poster:hover {
+    transform: none;
+  }
+}
+
+/* Touch improvements */
+@media (hover: none) and (pointer: coarse) {
+  .btn {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  
+  .close-btn {
+    min-height: 48px;
+    min-width: 48px;
+  }
+  
+  .card:hover {
+    transform: none;
+  }
+}
+
+/* Reduced transparency for better readability */
+@media (prefers-reduced-transparency) {
+  .card,
+  .modal,
+  .search-input,
+  .btn-secondary {
+    background: var(--background-secondary);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Large text support */
+@media (min-width: 1200px) {
+  .container {
+    padding: 0 var(--space-xl);
+  }
+}
+
+/* Ultra-wide screen support */
+@media (min-width: 1600px) {
+  .container {
+    max-width: 1400px;
+  }
+}
+
+/* Landscape mobile optimization */
+@media (max-height: 500px) and (orientation: landscape) {
+  .modal {
+    padding: var(--space-xs);
+  }
+  
+  .modal-content {
+    max-height: 95vh;
+    padding: var(--space-md);
+  }
+}
