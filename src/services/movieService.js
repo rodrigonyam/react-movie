@@ -1,3 +1,101 @@
+const OMDB_API_KEY = process.env.REACT_APP_OMDB_API_KEY;
+const OMDB_BASE_URL = 'https://www.omdbapi.com/';
+const OMDB_PLACEHOLDER_POSTER = 'https://images.unsplash.com/photo-1489599735188-3e17f1c7bb88?w=600&h=900&fit=crop';
+
+const fetchOmdb = async (params) => {
+  const url = new URL(OMDB_BASE_URL);
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      url.searchParams.set(key, value);
+    }
+  });
+
+  const response = await fetch(url.toString());
+  if (!response.ok) {
+    throw new Error('Failed to fetch OMDb data');
+  }
+  const data = await response.json();
+  if (data.Response === 'False') {
+    return null;
+  }
+  return data;
+};
+
+const parseRuntime = (runtime) => {
+  if (!runtime || runtime === 'N/A') return 0;
+  const match = runtime.match(/(\d+)/);
+  return match ? Number(match[1]) : 0;
+};
+
+const mapOmdbMovie = (movie) => {
+  const genreList = movie.Genre ? movie.Genre.split(',').map(g => g.trim()) : [];
+  const rating = movie.imdbRating && movie.imdbRating !== 'N/A' ? Number(movie.imdbRating) : 0;
+  return {
+    id: movie.imdbID,
+    title: movie.Title,
+    year: movie.Year ? Number(movie.Year.slice(0, 4)) : 0,
+    genre: genreList,
+    rating: rating,
+    duration: parseRuntime(movie.Runtime),
+    description: movie.Plot && movie.Plot !== 'N/A' ? movie.Plot : 'No description available.',
+    poster: movie.Poster && movie.Poster !== 'N/A' ? movie.Poster : OMDB_PLACEHOLDER_POSTER,
+    trailer: '',
+    streamingPrice: 4.99,
+    rentalPrice: 2.99,
+    available: {
+      streaming: true,
+      rental: true,
+      theater: false
+    }
+  };
+};
+
+const searchOmdbMovies = async (searchTerm) => {
+  if (!OMDB_API_KEY) return [];
+  const data = await fetchOmdb({
+    apikey: OMDB_API_KEY,
+    s: searchTerm,
+    type: 'movie'
+  });
+  return data?.Search || [];
+};
+
+const getOmdbMovieById = async (imdbId) => {
+  if (!OMDB_API_KEY) return null;
+  return fetchOmdb({
+    apikey: OMDB_API_KEY,
+    i: imdbId,
+    plot: 'full'
+  });
+};
+
+const applyLocalFilters = (movies, filters = {}) => {
+  let filteredMovies = [...movies];
+
+  if (filters.search) {
+    const searchTerm = filters.search.toLowerCase();
+    filteredMovies = filteredMovies.filter(movie =>
+      movie.title.toLowerCase().includes(searchTerm) ||
+      movie.genre.some(g => g.toLowerCase().includes(searchTerm)) ||
+      movie.description.toLowerCase().includes(searchTerm)
+    );
+  }
+
+  if (filters.genre) {
+    filteredMovies = filteredMovies.filter(movie =>
+      movie.genre.includes(filters.genre)
+    );
+  }
+
+  if (filters.availability) {
+    filteredMovies = filteredMovies.filter(movie =>
+      movie.available[filters.availability]
+    );
+  }
+
+  return filteredMovies;
+};
+
 // Mock movie data for demonstration
 export const mockMovies = [
   {
@@ -153,37 +251,29 @@ export const mockTheaters = [
 // Simulated API service
 export class MovieService {
   static async getMovies(filters = {}) {
-    // Simulate API delay
+    if (OMDB_API_KEY) {
+      const searchTerm = filters.search?.trim() || 'star';
+      const results = await searchOmdbMovies(searchTerm);
+      const detailResults = await Promise.all(
+        results.slice(0, 12).map((movie) => getOmdbMovieById(movie.imdbID))
+      );
+      const mappedMovies = detailResults.filter(Boolean).map(mapOmdbMovie);
+      return applyLocalFilters(mappedMovies, filters);
+    }
+
     await new Promise(resolve => setTimeout(resolve, 500));
-    
-    let filteredMovies = [...mockMovies];
-    
-    if (filters.search) {
-      const searchTerm = filters.search.toLowerCase();
-      filteredMovies = filteredMovies.filter(movie => 
-        movie.title.toLowerCase().includes(searchTerm) ||
-        movie.genre.some(g => g.toLowerCase().includes(searchTerm))
-      );
-    }
-    
-    if (filters.genre) {
-      filteredMovies = filteredMovies.filter(movie => 
-        movie.genre.includes(filters.genre)
-      );
-    }
-    
-    if (filters.availability) {
-      filteredMovies = filteredMovies.filter(movie => 
-        movie.available[filters.availability]
-      );
-    }
-    
-    return filteredMovies;
+    return applyLocalFilters(mockMovies, filters);
   }
   
   static async getMovieById(id) {
+    if (OMDB_API_KEY && id && id.startsWith('tt')) {
+      const movie = await getOmdbMovieById(id);
+      return movie ? mapOmdbMovie(movie) : null;
+    }
+
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockMovies.find(movie => movie.id === parseInt(id));
+    const numericId = Number(id);
+    return mockMovies.find(movie => movie.id === numericId);
   }
   
   static async getTheaters(movieId) {

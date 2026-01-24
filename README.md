@@ -59,12 +59,19 @@ A comprehensive React movie application that supports streaming, rentals, and th
    npm install
    ```
 
-3. **Start the development server**
+3. **Set up OMDb API key**
+   Create a `.env` file in the project root and add:
+   ```bash
+   REACT_APP_OMDB_API_KEY=your_omdb_api_key
+   ```
+   You can copy from `.env.example` and replace the value.
+
+4. **Start the development server**
    ```bash
    npm start
    ```
 
-4. **Open your browser**
+5. **Open your browser**
    Navigate to `http://localhost:3000`
 
 ### Build for Production
@@ -127,6 +134,11 @@ src/
 - **History Tracking**: Complete transaction history
 - **Settings**: Manage account preferences and payment methods
 - **Statistics**: Usage analytics and viewing habits
+
+## Data Sources
+
+The Home and Movies screens use the OMDb API when `REACT_APP_OMDB_API_KEY` is set.
+If no key is provided, the app falls back to local mock data.
 
 ## Mock Data
 

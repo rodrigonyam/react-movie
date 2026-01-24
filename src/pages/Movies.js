@@ -20,17 +20,21 @@ const Movies = () => {
   ];
 
   useEffect(() => {
-    loadMovies();
-  }, []);
+    const handle = setTimeout(() => {
+      loadMovies(searchTerm);
+    }, 400);
+
+    return () => clearTimeout(handle);
+  }, [searchTerm]);
 
   useEffect(() => {
     applyFilters();
   }, [movies, searchTerm, selectedGenre, selectedAvailability]);
 
-  const loadMovies = async () => {
+  const loadMovies = async (search = '') => {
     try {
       setLoading(true);
-      const movieData = await MovieService.getMovies();
+      const movieData = await MovieService.getMovies({ search });
       setMovies(movieData);
       setFilteredMovies(movieData);
     } catch (error) {
