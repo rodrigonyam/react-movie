@@ -66,12 +66,27 @@ A comprehensive React movie application that supports streaming, rentals, and th
    ```
    You can copy from `.env.example` and replace the value.
 
-4. **Start the development server**
+4. **Set up the backend (optional, recommended)**
+   ```bash
+   cd backend
+   npm install
+   ```
+   Create `backend/.env` from `backend/.env.example` and set `OMDB_API_KEY`.
+   Start the backend:
+   ```bash
+   npm run dev
+   ```
+   Then, in the frontend `.env`, add:
+   ```bash
+   REACT_APP_API_BASE_URL=http://localhost:4000
+   ```
+
+5. **Start the development server**
    ```bash
    npm start
    ```
 
-5. **Open your browser**
+6. **Open your browser**
    Navigate to `http://localhost:3000`
 
 ### Build for Production

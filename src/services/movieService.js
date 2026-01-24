@@ -1,4 +1,5 @@
 const OMDB_API_KEY = process.env.REACT_APP_OMDB_API_KEY;
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL;
 const OMDB_BASE_URL = 'https://www.omdbapi.com/';
 const OMDB_PLACEHOLDER_POSTER = 'https://images.unsplash.com/photo-1489599735188-3e17f1c7bb88?w=600&h=900&fit=crop';
 
@@ -67,6 +68,30 @@ const getOmdbMovieById = async (imdbId) => {
     i: imdbId,
     plot: 'full'
   });
+};
+
+const fetchBackendMovies = async (searchTerm) => {
+  if (!API_BASE_URL) return null;
+  const url = new URL('/api/movies', API_BASE_URL);
+  if (searchTerm) {
+    url.searchParams.set('search', searchTerm);
+  }
+  const response = await fetch(url.toString());
+  if (!response.ok) {
+    throw new Error('Failed to fetch backend movies');
+  }
+  const data = await response.json();
+  return data?.results || [];
+};
+
+const fetchBackendMovieById = async (imdbId) => {
+  if (!API_BASE_URL) return null;
+  const url = new URL(`/api/movies/${imdbId}`, API_BASE_URL);
+  const response = await fetch(url.toString());
+  if (!response.ok) {
+    return null;
+  }
+  return response.json();
 };
 
 const applyLocalFilters = (movies, filters = {}) => {
@@ -251,8 +276,18 @@ export const mockTheaters = [
 // Simulated API service
 export class MovieService {
   static async getMovies(filters = {}) {
+    const searchTerm = filters.search?.trim() || 'star';
+
+    if (API_BASE_URL) {
+      const backendResults = await fetchBackendMovies(searchTerm);
+      const detailResults = await Promise.all(
+        backendResults.slice(0, 12).map((movie) => fetchBackendMovieById(movie.imdbID))
+      );
+      const mappedMovies = detailResults.filter(Boolean).map(mapOmdbMovie);
+      return applyLocalFilters(mappedMovies, filters);
+    }
+
     if (OMDB_API_KEY) {
-      const searchTerm = filters.search?.trim() || 'star';
       const results = await searchOmdbMovies(searchTerm);
       const detailResults = await Promise.all(
         results.slice(0, 12).map((movie) => getOmdbMovieById(movie.imdbID))
@@ -266,6 +301,11 @@ export class MovieService {
   }
   
   static async getMovieById(id) {
+    if (API_BASE_URL && id && id.startsWith('tt')) {
+      const movie = await fetchBackendMovieById(id);
+      return movie ? mapOmdbMovie(movie) : null;
+    }
+
     if (OMDB_API_KEY && id && id.startsWith('tt')) {
       const movie = await getOmdbMovieById(id);
       return movie ? mapOmdbMovie(movie) : null;
